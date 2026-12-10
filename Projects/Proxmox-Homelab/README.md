@@ -20,6 +20,8 @@ I verified the SSH service was active on Proxmox, created a non-root Linux accou
 
 From WSL, I connected with this command using my Linux username and the Dell’s Tailscale address:
 
+I compared the host key fingerprint saved in WSL against the one printed by the Proxmox browser shell, and they matched. This confirmed I was connecting to my own Dell and not an impostor.
+
 ```bash
 ssh -o IdentitiesOnly=yes -i ~/.ssh/pve_ed25519 <linux-user>@<tailscale-ip>
 ```
