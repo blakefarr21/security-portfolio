@@ -29,3 +29,41 @@ ssh -o IdentitiesOnly=yes -i ~/.ssh/pve_ed25519 <linux-user>@<tailscale-ip>
 The `-i` flag selects the private key file. `IdentitiesOnly=yes` limits the keys SSH offers to those configured for the connection. After entering the key’s passphrase, I saw the Proxmox host’s Linux login banner.
 
 Guest deployment, snapshot rollback, and backup restoration are still ahead.
+
+## Security Monitoring VM
+
+Created a dedicated Ubuntu Server VM to host a future Wazuh security monitoring deployment.
+
+### Virtual machine configuration
+
+- Ubuntu Server 24.04.5 LTS
+- VM ID: 100
+- Hostname: wazuh
+- 4 virtual CPUs
+- 8 GiB RAM
+- 80 GiB thin-provisioned virtual disk
+- ext4 filesystem
+- VirtIO network adapter connected through vmbr0
+
+### System administration
+
+- Downloaded the Ubuntu installation ISO directly through Proxmox.
+- Installed Ubuntu Server remotely using the Proxmox console.
+- Applied system updates and rebooted the VM.
+- Installed and verified the QEMU guest agent.
+- Confirmed guest network information was visible in the Proxmox dashboard.
+- Verified OpenSSH socket activation and TCP port 22 using systemctl and ss.
+
+### Remote access and security hardening
+
+- Installed Tailscale inside the VM for private remote administration.
+- Generated a dedicated, passphrase-protected Ed25519 SSH key pair.
+- Verified the server's SSH host fingerprint before accepting the connection.
+- Configured and successfully tested public key authentication.
+- Disabled SSH password authentication and direct root login.
+- Validated the SSH configuration before reloading the service.
+- Configured UFW to deny incoming traffic by default, allow outgoing traffic, and explicitly permit SSH through the Tailscale interface.
+- Verified successful remote SSH access after applying the security settings.
+- Enabled automatic VM startup in Proxmox.
+
+The VM is operational and prepared for the upcoming Wazuh installation. Persistent LAN addressing, additional firewall verification, and centralized security monitoring remain planned tasks.
