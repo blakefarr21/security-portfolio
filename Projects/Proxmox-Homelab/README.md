@@ -67,3 +67,33 @@ Created a dedicated Ubuntu Server VM to host a future Wazuh security monitoring 
 - Enabled automatic VM startup in Proxmox.
 
 The VM is operational and prepared for the upcoming Wazuh installation. Persistent LAN addressing, additional firewall verification, and centralized security monitoring remain planned tasks.
+## Applications VM
+
+Created a dedicated Ubuntu Server VM for future Docker and Nextcloud deployments.
+
+### Virtual machine configuration
+
+- Ubuntu Server 24.04.5 LTS
+- VM ID: 101
+- Hostname: apps
+- 4 virtual CPUs
+- 8 GiB RAM
+- 80 GiB thin-provisioned virtual disk
+- ext4 filesystem
+- VirtIO network adapter connected through vmbr0
+
+### System administration and security
+
+- Reused the existing Ubuntu installation ISO.
+- Installed and verified the QEMU guest agent.
+- Verified SSH socket activation and listening ports using systemctl, ss and grep.
+- Configured Tailscale for private remote administration.
+- Generated a dedicated Ed25519 SSH key pair and retrieved the server's host fingerprint.
+- Transferred the public key using ssh-copy-id and inspected the authorized_keys file.
+- Disabled password authentication, keyboard-interactive authentication and direct root SSH login.
+- Validated and reloaded the SSH configuration.
+- Configured UFW with default incoming denial, outgoing allowance and an explicit SSH rule for the Tailscale interface.
+- Verified remote SSH access after applying security configurations.
+- Enabled automatic VM startup.
+
+The base operating system is operational and prepared for future application deployments.
