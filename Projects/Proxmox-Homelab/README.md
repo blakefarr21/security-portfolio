@@ -97,3 +97,59 @@ Created a dedicated Ubuntu Server VM for future Docker and Nextcloud deployments
 - Enabled automatic VM startup.
 
 The base operating system is operational and prepared for future application deployments.
+
+## Downloads VM Deployment
+
+Deployed and configured a dedicated Ubuntu Server virtual machine to support future qBittorrent and Proton VPN deployments.
+
+### Virtual Machine Configuration
+
+- **VM ID:** 102
+- **Hostname:** downloads
+- **Operating System:** Ubuntu Server 24.04.5 LTS
+- **CPU:** 2 vCPUs
+- **Memory:** 4 GiB RAM
+- **Storage:** 32 GiB thin-provisioned virtual disk on local-lvm
+- **Filesystem:** ext4 without guest LVM
+- **Networking:** VirtIO network adapter connected to vmbr0
+- **Startup:** Automatic VM startup enabled
+
+### Linux System Administration
+
+- Installed Ubuntu Server using the existing installation ISO.
+- Configured the virtual disk with an ext4 root filesystem.
+- Removed the installation ISO and verified successful boot.
+- Updated system packages using APT.
+- Installed and verified the QEMU guest agent.
+- Identified the network interface, DHCP address and default gateway using `ip addr` and `ip route`.
+- Verified SSH socket activation and TCP port 22 using `systemctl`, `ss` and `grep`.
+
+### Secure Remote Access
+
+- Installed and configured Tailscale for private remote administration without public SSH port forwarding.
+- Generated a dedicated, passphrase-protected Ed25519 SSH key pair on the administration laptop.
+- Retrieved and verified the server's SSH host key fingerprint.
+- Transferred the public key using `ssh-copy-id`.
+- Successfully authenticated using the dedicated SSH private key.
+- Disabled direct root SSH login, password authentication and keyboard-interactive authentication.
+- Validated SSH configuration syntax using `sshd -t`.
+- Reloaded SSH and verified effective settings using `sshd -T`.
+- Confirmed SSH key authentication remained functional after hardening.
+
+### Firewall Configuration
+
+- Enabled UFW with default incoming denial and outgoing allowance.
+- Removed a broad SSH allow rule and configured an interface-specific rule permitting TCP port 22 on `tailscale0`.
+- Verified active firewall rules for IPv4 and IPv6.
+- Successfully tested remote SSH connectivity after enabling UFW.
+
+### Current Status
+
+The Downloads VM's base operating system, remote access and initial security configuration are complete.
+
+**Future work:**
+- Configure dedicated download and media storage.
+- Deploy qBittorrent with Proton VPN.
+- Verify VPN isolation and traffic routing.
+- Review Tailscale access policies and additional firewall restrictions.
+- Configure backups and test recovery.
