@@ -153,3 +153,40 @@ The Downloads VM's base operating system, remote access and initial security con
 - Verify VPN isolation and traffic routing.
 - Review Tailscale access policies and additional firewall restrictions.
 - Configure backups and test recovery.
+
+## Jellyfin LXC Container
+
+Created an unprivileged Ubuntu Linux container within Proxmox to support a future Jellyfin media server deployment.
+
+### Container Configuration
+
+- Container ID: 103
+- Hostname: jellyfin
+- Operating System: Ubuntu 24.04 LTS
+- CPU: 2 cores
+- Memory: 2 GiB
+- Swap: 512 MiB
+- Root filesystem: 20 GiB on local-lvm
+- Network: eth0 connected through vmbr0
+- IPv4: DHCP
+- Unprivileged container enabled
+
+### Linux Administration
+
+- Downloaded and deployed an Ubuntu LXC template.
+- Verified container startup and console access.
+- Identified the assigned IPv4 address, default gateway and network interface using `ip addr` and `ip route`.
+- Verified connectivity to the home router and internet using `ping`.
+- Created a non-root administrator account.
+- Configured sudo group membership and verified administrative access.
+- Configured automatic container startup.
+
+### Current Status
+
+The Jellyfin container's base environment is operational.
+
+**Remaining work:**
+- Configure shared media storage.
+- Install and configure Jellyfin.
+- Review container permissions and security.
+- Configure backups and verify recovery.
