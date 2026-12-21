@@ -190,3 +190,15 @@ The Jellyfin container's base environment is operational.
 - Install and configure Jellyfin.
 - Review container permissions and security.
 - Configure backups and verify recovery.
+
+## Downloads VM: Persistent Media Storage
+
+- Added a dedicated 80 GiB thin-provisioned SCSI virtual disk to the Ubuntu Server Downloads VM (VM 102) using Proxmox `local-lvm`, separate from its 32 GiB operating-system disk.
+- Used `lsblk` and filesystem inspection to distinguish the Ubuntu system disk from the additional virtual disk before making storage changes.
+- Created an ext4 filesystem on the new media disk, assigned the label `media`, and mounted it at `/srv/media`.
+- Used `df`, `lsblk -f`, and `findmnt` to verify filesystem capacity, device identification and the active mount.
+- Configured persistent mounting by filesystem UUID in `/etc/fstab`, preserving a backup of the original configuration.
+- Validated the mount configuration with `findmnt --verify --verbose`, reloaded systemd, and rebooted the VM to confirm the media disk mounted automatically.
+- Successfully completed a compressed ZSTD snapshot backup of the unprivileged Jellyfin LXC container (CT 103) to local Proxmox storage; the backup task reported `TASK OK`.
+
+**Status:** The Downloads VM's separate media disk is prepared and automatically mounted. File sharing with the Jellyfin container, application installations, off-host backups, and restore testing are planned but have not yet been completed.
