@@ -202,3 +202,15 @@ The Jellyfin container's base environment is operational.
 - Successfully completed a compressed ZSTD snapshot backup of the unprivileged Jellyfin LXC container (CT 103) to local Proxmox storage; the backup task reported `TASK OK`.
 
 **Status:** The Downloads VM's separate media disk is prepared and automatically mounted. File sharing with the Jellyfin container, application installations, off-host backups, and restore testing are planned but have not yet been completed.
+
+## Proxmox Media Sharing, Recovery Testing, and SSH Hardening
+
+- Integrated the Ubuntu Server Downloads VM and unprivileged Jellyfin LXC container using an NFSv4.2 read-only media share.
+- Configured restricted NFS exports, source-specific UFW rules, and persistent systemd automounting for shared media access.
+- Configured Proxmox startup ordering to start the Downloads VM before the Jellyfin container.
+- Verified NFS connectivity and read-only access across the Downloads VM, Proxmox host, and Jellyfin container.
+- Created and restored a compressed Jellyfin LXC backup into an isolated temporary container, validating account restoration and system functionality.
+- Hardened Proxmox SSH authentication by disabling direct root login and password-based authentication while preserving Ed25519 key access.
+- Reviewed Proxmox firewall configuration and identified remaining host firewall hardening requirements.
+
+**Status:** NFS media sharing, remote administration, SSH hardening, and LXC backup restoration testing are complete. Scheduled backups, Proxmox firewall configuration, and full host reboot verification remain pending.
