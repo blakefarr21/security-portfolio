@@ -214,3 +214,16 @@ The Jellyfin container's base environment is operational.
 - Reviewed Proxmox firewall configuration and identified remaining host firewall hardening requirements.
 
 **Status:** NFS media sharing, remote administration, SSH hardening, and LXC backup restoration testing are complete. Scheduled backups, Proxmox firewall configuration, and full host reboot verification remain pending.
+
+## Scheduled Backups, Firewall Hardening, and Recovery Verification
+
+- Configured a weekly Proxmox backup job for all three Ubuntu VMs (100–102) and the Jellyfin LXC container (103).
+- Used ZSTD compression, Snapshot mode, and a Sunday 3 AM schedule with retention limited to the latest backup per guest.
+- Verified successful backup completion and confirmed all four archives were stored on `local` storage.
+- Configured Proxmox firewall rules to permit dashboard access from the home LAN and SSH/dashboard access through Tailscale.
+- Enabled the Datacenter firewall and verified that local dashboard access and SSH authentication remained functional.
+- Rebooted the Proxmox host to test recovery and automatic guest startup.
+- Verified all three Ubuntu VMs and the Jellyfin container returned to a running state.
+- Confirmed Tailscale SSH connectivity and persistent NFS media access inside the Jellyfin container after reboot.
+
+**Status:** Core Proxmox infrastructure, remote administration, media sharing, backup scheduling, firewall hardening, and host reboot verification are complete. Future improvements include off-device backup storage and additional recovery testing.
