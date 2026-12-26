@@ -47,3 +47,31 @@ Deployed the first Wazuh agent to the dedicated Ubuntu Downloads VM (VM 102).
 - Investigate vulnerability findings and security alerts.
 - Generate controlled security events and test custom detection rules.
 - Document security investigations and remediation procedures.
+
+## Endpoint Monitoring Progress
+
+Deployed Wazuh 5.0.0 agents across the homelab and Windows laptop.
+
+### Active Agents
+
+- Agent 001: Downloads VM (Ubuntu Server 24.04)
+- Agent 002: Apps VM (Ubuntu Server 24.04)
+- Agent 003: Wazuh Server (Ubuntu Server 24.04)
+- Agent 004: Windows Laptop (Windows 11 Pro)
+
+### Implementation
+
+- Configured agent enrollment using certificate verification.
+- Established private agent communication over Tailscale.
+- Verified all four agents report Active in the Wazuh dashboard.
+- Confirmed the Apps VM agent automatically restarted after a system reboot.
+- Installed and verified the Windows agent service.
+- Revoked an exposed enrollment token after successful registration.
+
+### Next Steps
+
+- Configure Sysmon and Windows security event collection.
+- Deploy the agent to the Windows desktop.
+- Configure Jellyfin container and Proxmox host monitoring.
+- Implement file integrity monitoring and test security detections.
+- Investigate vulnerability findings and document alerts.
