@@ -75,3 +75,108 @@ Deployed Wazuh 5.0.0 agents across the homelab and Windows laptop.
 - Configure Jellyfin container and Proxmox host monitoring.
 - Implement file integrity monitoring and test security detections.
 - Investigate vulnerability findings and document alerts.
+
+## Endpoint Monitoring and Security Assessments
+
+Expanded the Wazuh 5.0.0 deployment to monitor my Windows and Linux systems, validate security event collection, and investigate configuration and vulnerability findings.
+
+### Wazuh Agent Deployment
+
+Installed and verified five Wazuh agents across the homelab:
+
+- **Agent 001 – Downloads:** Ubuntu Server VM used for future media downloads and VPN-isolated applications.
+- **Agent 002 – Apps:** Ubuntu Server VM prepared for Docker and self-hosted applications.
+- **Agent 003 – Wazuh:** Local agent monitoring the Wazuh security server itself.
+- **Agent 004 – Laptop:** Windows 11 endpoint collecting operating system security events and Sysmon telemetry.
+- **Agent 005 – Desktop:** Windows endpoint enrolled for centralized monitoring.
+
+Verified that all five agents appeared as Active in the Wazuh dashboard. Confirmed the Windows agent service was running and validated private connectivity to the Wazuh server over Tailscale.
+
+Resolved a Windows desktop connectivity issue before successfully enrolling the endpoint. Revoked the temporary enrollment tokens after registration.
+
+### Windows Event Monitoring with Sysmon
+
+Installed and configured Microsoft Sysmon on my Windows laptop to collect additional endpoint activity beyond the standard Windows event logs.
+
+Verified that Sysmon was running and that process-creation telemetry was being forwarded to Wazuh.
+
+To test the collection pipeline, I executed `whoami.exe` on the laptop and searched for the resulting process-creation event in Wazuh Discover.
+
+The event appeared in the dashboard, confirming that the Windows endpoint was successfully forwarding Sysmon telemetry to the Wazuh platform.
+
+I also verified collection of **Windows Security Event ID 4624**, which records successful logon activity. The dashboard displayed successful logon events from the monitored laptop.
+
+These tests confirmed that Windows Security and Sysmon events were reaching Wazuh. Custom detection rules and complete alert investigations remain separate tasks.
+
+### Linux Vulnerability Assessment and Kernel Updates
+
+Reviewed vulnerability detection results for the Downloads Ubuntu Server VM through the Wazuh dashboard.
+
+The vulnerability summary reported 49 Critical findings. Rather than treating the summary as proof of 49 independently exploitable vulnerabilities, I began investigating the underlying results.
+
+Checked the installed and running Ubuntu kernel versions and applied available system updates.
+
+- Previous running kernel: `6.8.0-155`
+- Updated running kernel: `6.8.0-163-generic`
+
+Rebooted the Downloads VM and confirmed that the updated kernel was running.
+
+Verified that the Wazuh agent remained operational after the system update and reboot.
+
+The older kernel package remained installed, and the outstanding Wazuh vulnerability findings still required reconciliation. I did not consider the findings remediated solely because the running kernel had changed.
+
+### CIS Benchmark Assessment and SSH Configuration Hardening
+
+Used Wazuh Configuration Assessment to investigate a failed security configuration check on the Downloads VM.
+
+**Assessment details:**
+
+- Benchmark: CIS Ubuntu Linux 24.04 LTS Benchmark v1.0.0
+- Check ID: `35640`
+- Security control: SSH configuration-file permissions
+- Initial result: Failed
+- Final result: **Passed**
+
+Investigated the permissions and ownership of the OpenSSH server configuration files.
+
+Found that the main SSH configuration and a hardening configuration file required more restrictive permissions.
+
+Used Linux file-inspection and permission-management commands to validate and correct the configurations.
+
+The final verified permissions were:
+
+```text
+600 root:root /etc/ssh/sshd_config
+600 root:root /etc/ssh/sshd_config.d/00-hardening.conf
+600 root:root /etc/ssh/sshd_config.d/50-cloud-init.conf
+```
+
+The `600` permission setting restricts file access to the owner, while `root:root` confirms root ownership.
+
+After applying the corrections, restarted the Wazuh agent and examined its local logs in `/var/ossec/logs/ossec.log`.
+
+Confirmed that the Security Configuration Assessment (SCA) module completed another scan.
+
+Returned to Wazuh Configuration Assessment, selected the Downloads endpoint, and filtered the results for check ID `35640`.
+
+**The previously failed check now reported Passed.**
+
+This verified the remediation through the security monitoring platform rather than relying only on local file-permission output.
+
+The result applies to the individual CIS check, not the entire benchmark.
+
+### Current Monitoring Status
+
+The Wazuh server and five endpoint agents are operational. Windows Security log collection, laptop Sysmon event forwarding, vulnerability assessment, and Linux CIS configuration assessment have been demonstrated.
+
+Remaining work includes:
+
+- Install and verify Sysmon on the Windows desktop.
+- Review and reconcile outstanding Linux vulnerability findings.
+- Configure file integrity monitoring.
+- Collect relevant logs from the Proxmox host and Jellyfin container.
+- Generate controlled security events and investigate resulting alerts.
+- Develop and test custom detection rules.
+- Document completed investigations and findings.
+
+This work established centralized visibility across multiple operating systems and demonstrated a complete configuration-assessment workflow: identifying a failed security control, investigating the underlying settings, applying remediation, and verifying the result through Wazuh.
