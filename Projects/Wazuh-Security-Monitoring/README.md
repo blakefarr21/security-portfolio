@@ -48,33 +48,6 @@ Deployed the first Wazuh agent to the dedicated Ubuntu Downloads VM (VM 102).
 - Generate controlled security events and test custom detection rules.
 - Document security investigations and remediation procedures.
 
-## Endpoint Monitoring Progress
-
-Deployed Wazuh 5.0.0 agents across the homelab and Windows laptop.
-
-### Active Agents
-
-- Agent 001: Downloads VM (Ubuntu Server 24.04)
-- Agent 002: Apps VM (Ubuntu Server 24.04)
-- Agent 003: Wazuh Server (Ubuntu Server 24.04)
-- Agent 004: Windows Laptop (Windows 11 Pro)
-
-### Implementation
-
-- Configured agent enrollment using certificate verification.
-- Established private agent communication over Tailscale.
-- Verified all four agents report Active in the Wazuh dashboard.
-- Confirmed the Apps VM agent automatically restarted after a system reboot.
-- Installed and verified the Windows agent service.
-- Revoked an exposed enrollment token after successful registration.
-
-### Next Steps
-
-- Configure Sysmon and Windows security event collection.
-- Deploy the agent to the Windows desktop.
-- Configure Jellyfin container and Proxmox host monitoring.
-- Implement file integrity monitoring and test security detections.
-- Investigate vulnerability findings and document alerts.
 
 ## Endpoint Monitoring and Security Assessments
 
@@ -82,17 +55,34 @@ Expanded the Wazuh 5.0.0 deployment to monitor my Windows and Linux systems, val
 
 ### Wazuh Agent Deployment
 
-Installed and verified five Wazuh agents across the homelab:
+Installed and verified six Wazuh agents across the homelab:
 
 - **Agent 001 – Downloads:** Ubuntu Server VM used for future media downloads and VPN-isolated applications.
 - **Agent 002 – Apps:** Ubuntu Server VM prepared for Docker and self-hosted applications.
 - **Agent 003 – Wazuh:** Local agent monitoring the Wazuh security server itself.
 - **Agent 004 – Laptop:** Windows 11 endpoint collecting operating system security events and Sysmon telemetry.
 - **Agent 005 – Desktop:** Windows endpoint enrolled for centralized monitoring.
+- **Agent 006 – Jellyfin:** Ubuntu LXC container configured for centralized security monitoring.
 
-Verified that all five agents appeared as Active in the Wazuh dashboard. Confirmed the Windows agent service was running and validated private connectivity to the Wazuh server over Tailscale.
+Verified that all six agents were successfully enrolled in Wazuh. The desktop agent was verified Active when powered on but displayed Disconnected when the computer was off.
+
+Confirmed the Windows agent service was running and validated private connectivity to the Wazuh server over Tailscale.
 
 Resolved a Windows desktop connectivity issue before successfully enrolling the endpoint. Revoked the temporary enrollment tokens after registration.
+
+#### Jellyfin Container Monitoring
+
+Installed the Wazuh 5.0.0 Linux agent inside the Jellyfin Ubuntu LXC container (CT103).
+
+Configured the agent to communicate with the Wazuh manager over the private LAN.
+
+Verified that the agent service was active and that Agent 006 appeared as Active in the Wazuh dashboard.
+
+Revoked the temporary enrollment token after successful registration.
+
+This extended centralized security monitoring to the container environment in addition to the existing Windows and Ubuntu virtual machines.
+
+The Jellyfin media-server application itself has not yet been deployed.
 
 ### Windows Event Monitoring with Sysmon
 
@@ -106,7 +96,7 @@ The event appeared in the dashboard, confirming that the Windows endpoint was su
 
 I also verified collection of **Windows Security Event ID 4624**, which records successful logon activity. The dashboard displayed successful logon events from the monitored laptop.
 
-These tests confirmed that Windows Security and Sysmon events were reaching Wazuh. Custom detection rules and complete alert investigations remain separate tasks.
+These tests confirmed that Windows Security and Sysmon process events were reaching Wazuh. Custom detection rules and complete alert investigations remain separate tasks.
 
 ### Linux Vulnerability Assessment and Kernel Updates
 
@@ -165,18 +155,82 @@ This verified the remediation through the security monitoring platform rather th
 
 The result applies to the individual CIS check, not the entire benchmark.
 
+### File Integrity Monitoring Investigation
+
+Configured and tested real-time file integrity monitoring (FIM) on the Downloads Ubuntu VM.
+
+Used the monitored `/etc/ssh` directory to generate controlled filesystem activity and verify that Wazuh detected the changes.
+
+#### File Creation Test
+
+Created a test file using:
+
+```bash
+sudo touch /etc/ssh/wazuh-fim-test.txt
+```
+
+Reviewed the corresponding Wazuh findings and confirmed that a file-creation event appeared with Low severity.
+
+#### File Deletion Test
+
+Deleted the test file using:
+
+```bash
+sudo rm /etc/ssh/wazuh-fim-test.txt
+```
+
+Verified that Wazuh detected the file deletion and displayed a Medium-severity finding.
+
+Some findings took additional time to appear in the dashboard, so I confirmed the events rather than assuming they had been collected immediately.
+
+**Result:** Successfully verified real-time FIM event collection and investigated file-creation and deletion findings from a monitored Linux directory.
+
+### Failed SSH Authentication Investigation
+
+Performed a controlled failed-authentication test on the Downloads VM to validate Linux authentication monitoring.
+
+Attempted an SSH connection using an intentionally invalid account:
+
+```bash
+ssh -o StrictHostKeyChecking=accept-new -o BatchMode=yes invalid-test-user@127.0.0.1
+```
+
+The connection returned `Permission denied (publickey)` as expected.
+
+Reviewed the Linux system journal and confirmed that the SSH service recorded the invalid-user attempt.
+
+Initially had difficulty locating the corresponding event using a broad Wazuh Discover search.
+
+Narrowed the investigation to Downloads Agent 001 using Wazuh Threat Hunting and located the authentication-failure event.
+
+Verified the following event attributes:
+
+- **Endpoint:** Downloads VM, Agent 001
+- **Service:** `sshd`
+- **Username:** `invalid-test-user`
+- **Source address:** `127.0.0.1`
+- **Event outcome:** Failure
+- **Severity:** Low
+
+**Result:** Confirmed that failed SSH authentication activity was recorded locally, collected by Wazuh, and available for centralized security investigation.
+
+This demonstrated a basic SOC investigation workflow: generating a controlled event, validating its source log, locating it in the SIEM, and reviewing its security context.
+
 ### Current Monitoring Status
 
-The Wazuh server and five endpoint agents are operational. Windows Security log collection, laptop Sysmon event forwarding, vulnerability assessment, and Linux CIS configuration assessment have been demonstrated.
+The Wazuh server and six enrolled endpoint agents are operational, with endpoint availability dependent on whether individual devices are powered on.
 
-Remaining work includes:
+Windows Security log collection, laptop Sysmon process telemetry, Linux file integrity monitoring, failed SSH authentication investigation, vulnerability assessment, and CIS configuration assessment have been demonstrated.
+
+**Remaining work includes:**
 
 - Install and verify Sysmon on the Windows desktop.
-- Review and reconcile outstanding Linux vulnerability findings.
-- Configure file integrity monitoring.
-- Collect relevant logs from the Proxmox host and Jellyfin container.
-- Generate controlled security events and investigate resulting alerts.
-- Develop and test custom detection rules.
-- Document completed investigations and findings.
+- Verify additional Windows network-event telemetry.
+- Reconcile outstanding Linux vulnerability findings.
+- Configure Proxmox host log collection.
+- Investigate controlled suspicious-process activity.
+- Review relevant MITRE ATT&CK mappings.
+- Create and test custom detection rules.
+- Document completed investigations with sanitized screenshots on GitHub.
 
-This work established centralized visibility across multiple operating systems and demonstrated a complete configuration-assessment workflow: identifying a failed security control, investigating the underlying settings, applying remediation, and verifying the result through Wazuh.
+This work established centralized visibility across multiple operating systems and demonstrated practical security workflows, including event collection, alert investigation, file integrity monitoring, vulnerability assessment, and security configuration remediation.
