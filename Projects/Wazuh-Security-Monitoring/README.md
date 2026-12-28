@@ -234,3 +234,54 @@ Windows Security log collection, laptop Sysmon process telemetry, Linux file int
 - Document completed investigations with sanitized screenshots on GitHub.
 
 This work established centralized visibility across multiple operating systems and demonstrated practical security workflows, including event collection, alert investigation, file integrity monitoring, vulnerability assessment, and security configuration remediation.
+
+
+### Follow-Up Linux Vulnerability Assessment
+
+Continued investigating vulnerability findings on the Downloads Ubuntu VM after upgrading the running kernel to `6.8.0-163-generic`.
+
+- Used `uname -r` and `dpkg -l` to verify the running kernel and identify the older `6.8.0-155-generic` package still installed.
+- Reviewed 3,946 vulnerability inventory records in Wazuh, including 1,312 associated with the newer kernel image.
+- Simulated package cleanup using `sudo apt -s autoremove --purge`, confirming that no packages were proposed for removal.
+- Refreshed Ubuntu package information and confirmed the installed and available kernel meta-package versions were both `6.8.0-163.163`.
+- Investigated an SMB-client vulnerability and used `findmnt -t cifs` to verify that no CIFS/SMB filesystems were actively mounted.
+
+**Result:** Confirmed the Downloads VM was running the latest kernel available from its configured repositories. Retained the older kernel as a fallback rather than removing it solely to reduce vulnerability counts. Outstanding Wazuh findings still require further evaluation.
+
+### Proxmox Host Monitoring and SSH Investigation
+
+Extended centralized Wazuh monitoring to the Proxmox VE hypervisor running Debian 13 (Trixie).
+
+- Verified `systemd-journald` was active and recording SSH authentication events.
+- Installed Wazuh Agent 5.0.0 directly on the Proxmox host.
+- Confirmed Agent 007 (`pve`) appeared as **Active** in the Wazuh dashboard.
+- Verified the agent was configured to collect `journald` logs.
+- Generated a controlled system log message using `logger` and confirmed it appeared locally with `journalctl`.
+- Maintained existing SSH key authentication, firewall rules, and private Tailscale access.
+
+#### Controlled SSH Authentication Investigation
+
+Generated a failed SSH authentication attempt against the local Proxmox host using a nonexistent account:
+
+```bash
+ssh -o BatchMode=yes -o StrictHostKeyChecking=accept-new invalid-test-user@127.0.0.1
+```
+
+The attempt was rejected, and the Proxmox system journal recorded the invalid user and closed connection.
+
+Filtered Wazuh Threat Hunting to Agent 007 and located the corresponding security event.
+
+Verified the following attributes:
+
+- **Endpoint:** Proxmox host, Agent 007 (`pve`)
+- **Process:** `sshd-session`
+- **Event dataset:** `system-auth`
+- **Username:** `invalid-test-user`
+- **Source address:** `127.0.0.1`
+- **Event outcome:** Failure
+- **Severity:** Low
+- **MITRE ATT&CK classification:** TA0007, Discovery
+
+**Result:** Successfully verified end-to-end Proxmox host log collection through `journald`, Wazuh Agent 007, and Wazuh Threat Hunting.
+
+This completed the planned Proxmox host monitoring integration and brought the environment to seven enrolled Wazuh agents.
