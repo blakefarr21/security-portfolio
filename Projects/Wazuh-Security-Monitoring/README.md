@@ -285,3 +285,56 @@ Verified the following attributes:
 **Result:** Successfully verified end-to-end Proxmox host log collection through `journald`, Wazuh Agent 007, and Wazuh Threat Hunting.
 
 This completed the planned Proxmox host monitoring integration and brought the environment to seven enrolled Wazuh agents.
+
+
+### Encoded PowerShell Investigation and Custom Detection Rule
+
+Performed a controlled PowerShell execution test to investigate potentially suspicious command-line activity using Sysmon and Wazuh 5.0.0.
+
+Generated a Base64-encoded PowerShell command that printed a harmless test message:
+
+```powershell
+$cmd = 'Write-Output "WAZUH-P5-TEST"'
+$encoded = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($cmd))
+powershell.exe -NoProfile -EncodedCommand $encoded
+```
+
+Confirmed that the command executed successfully and generated Sysmon Event ID 1 (Process Creation) on Windows laptop Agent 004.
+
+Investigated the event in Wazuh Discover and verified:
+
+- **Process:** `powershell.exe`
+- **Command-line argument:** `-EncodedCommand`
+- **Parent process:** `powershell.exe`
+- **Event dataset:** `sysmon`
+- **Event ID:** `1`
+- **MITRE ATT&CK technique:** T1059.001, PowerShell
+
+Initially, a general search did not return the event. Narrowed the investigation using the `process.command_line` field and successfully located the encoded PowerShell execution.
+
+#### Custom Detection Rule
+
+Created the `homelab-powershell` integration and a custom Sigma detection rule named **Encoded PowerShell Execution**.
+
+Configured the rule to identify Sysmon process-creation events involving PowerShell with the `EncodedCommand` argument.
+
+- **Severity:** Medium
+- **Rule status:** Experimental
+- **Detection conditions:** Sysmon Event ID 1, `powershell.exe`, and command line containing `EncodedCommand`
+
+Used the Wazuh 5.0 Ruleset Management YAML Editor to configure the detection conditions.
+
+Promoted the rule from Draft to Test and validated it using the original Sysmon event XML collected during the investigation.
+
+**Test results:**
+
+- 49 event fields successfully normalized.
+- 1 detection rule evaluated.
+- 1 rule successfully matched.
+- Matched rule: **Encoded PowerShell Execution**.
+
+After successful testing, promoted the rule to the Custom space and confirmed that it was present and Enabled.
+
+**Result:** Successfully investigated encoded PowerShell execution, developed a custom detection rule, and verified that it matched the original event through Wazuh Log test.
+
+Live detector configuration and verification of a newly generated security finding remain pending.
