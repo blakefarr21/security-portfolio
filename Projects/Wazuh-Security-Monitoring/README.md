@@ -338,3 +338,37 @@ After successful testing, promoted the rule to the Custom space and confirmed th
 **Result:** Successfully investigated encoded PowerShell execution, developed a custom detection rule, and verified that it matched the original event through Wazuh Log test.
 
 Live detector configuration and verification of a newly generated security finding remain pending.
+
+### Proxmox Host Monitoring and SSH Investigation
+
+- Deployed Wazuh Agent 007 on the Debian 13 Proxmox host to extend monitoring beyond virtual machines.
+- Configured journald collection and verified centralized logging in Wazuh.
+- Generated a controlled failed SSH authentication using an invalid local username.
+- Investigated the resulting event in Threat Hunting, identifying `sshd-session`, authentication failure, and associated discovery activity.
+
+**Result:** Successfully verified centralized security monitoring of the Proxmox host and investigated an SSH authentication event.
+
+### Windows Desktop Sysmon and Custom PowerShell Detection
+
+- Installed Sysmon on the Windows desktop and configured the Wazuh agent to collect `Microsoft-Windows-Sysmon/Operational` events.
+- Verified Sysmon Event ID 1 (Process Creation) and Event ID 3 (Network Connection) ingestion in Wazuh.
+- Generated a harmless encoded PowerShell execution to simulate suspicious command-line behavior associated with MITRE ATT&CK T1059.001.
+- Created the `homelab-powershell` integration and custom **Encoded PowerShell Execution** detection rule.
+- Validated the rule using an original Sysmon event: 49 normalized fields, one rule evaluated, one matched.
+- Promoted the rule through Draft, Test, and Custom.
+- Created an active detector using `wazuh-events-v5-system-activity` with a one-minute evaluation schedule.
+- Generated a fresh encoded PowerShell event on Windows desktop Agent 005 and verified a **Medium-severity finding** in Wazuh Threat Hunting.
+
+**Result:** Developed, tested, deployed, and validated a custom detection rule from endpoint activity through a live SIEM security finding.
+
+### Follow-Up Linux Vulnerability Assessment
+
+- Investigated vulnerability findings affecting Downloads VM102 running Ubuntu 24.04 and kernel `6.8.0-163-generic`.
+- Identified 21 Critical vulnerability records affecting the installed current-kernel package.
+- Investigated CVE-2026-143346, affecting the `stmmac` Ethernet driver. Verified the VM uses `virtio_net` and found no loaded `stmmac` or `dwmac` modules, indicating low apparent exposure to that specific issue.
+- Reviewed listening services, firewall rules, and NFS configuration.
+- Verified UFW denies incoming traffic by default, SSH is permitted through Tailscale, and the NFS media export is restricted to its designated client with read-only access.
+- Refreshed Ubuntu package information, confirmed no newer generic kernel was available, and applied available package updates.
+- Verified Wazuh agent and rsyslog remained active, with no reboot required.
+
+**Result:** Completed a risk-based vulnerability assessment using package inventory, driver verification, service exposure, and vendor patch availability. Outstanding kernel findings remain documented for reassessment when fixes become available.
